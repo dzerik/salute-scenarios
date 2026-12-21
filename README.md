@@ -1,34 +1,53 @@
 # salute-scenarios
 
-Чтение и редактирование сценариев Салюта с сохранением неизвестных данных. Пользователи библиотеки — SberHome и редактор автоматизаций SberStack.
+Редактор сценариев Салюта для Python 3.13+. Дистрибутив 0.2.0 использует
+стандартную библиотеку. Для календарных правил нужна системная база часовых поясов.
+Запросы к серверу, YAML и шаблоны остаются у вызывающей стороны.
 
-Различайте документ чтения, создание и обновление. Сохраняйте смысл неизменённых действий.
+## Чтение и запись
 
-Проект 3 из 7 в плане выделения библиотек. Пока подготовлены структура пакета
-`salute_scenarios`, проверка установки и предложение OpenSpec. Реализация запланирована.
+```python
+from salute_scenarios import decode_scenario, prepare_create, prepare_update
 
-## План работ
+draft = decode_scenario(document)
+draft.name = "Вечер дома"
+update = prepare_update(draft)
+copy = prepare_create(draft)
+```
 
-- [Цель и границы](openspec/changes/extract-scenario-editor/proposal.md)
-- [Устройство библиотеки и переход](openspec/changes/extract-scenario-editor/design.md)
-- [Требования и сценарии](openspec/changes/extract-scenario-editor/specs/)
-- [Задачи и критерии завершения](openspec/changes/extract-scenario-editor/tasks.md)
+`decode_scenario` сохраняет независимую копию исходного документа в
+`IntentSpec.original`. `to_dict()` отдаёт поля формы. При обратном преобразовании
+из формы восстановите `original` на сервере из исходного сценария.
+Для построения формы используйте `schema_dict()`.
 
-## Локальная проверка
+`prepare_update` сверяет идентификаторы, переносит только изменённые
+параметры на исходный документ и сохраняет неизвестные поля. `prepare_create`
+опускает ID, сведения аккаунта, метаданные записи, признак ошибки и уровень
+доступа исходного сценария. Копирование сохраняет ссылки на устройства и
+другие сценарии. `encode_scenario` формирует обычное представление модели,
+его используют для новых действий и сравнения доступных полей.
 
-Для разработки используем Python 3.13 и uv. Нижняя граница Python 3.13
-запланирована для совместимости с потребителями. Для OpenSpec нужны Node.js
-и npm. Запускайте команды из корня проекта.
+Если редактор не может определить нужный шаг, распознать режим или
+без потерь заменить список параметров, `ScenarioEditError.path` указывает
+на проблемный фрагмент. Для несовместимых расписаний сохраняются исключения
+`ScheduleError` и `ReadOnlyScheduleError`. Все проверки выполняются локально.
+Тестовый документ с восемью действиями находится в `tests/fixtures/`.
+
+## Сборка и обновление HACS
+
+Выполните из корня библиотеки. Вторая команда синхронизации проверяет
+содержимое поставки без записи файлов.
 
 ```bash
-uv sync --locked --python 3.13
+uv sync --locked
 uv run --locked pytest
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
-./scripts/openspec.sh status --change extract-scenario-editor
+uv build --wheel
+uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.0-py3-none-any.whl ../ha-sberhome
+uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.0-py3-none-any.whl ../ha-sberhome --check
 ./scripts/openspec.sh validate --all --strict
 ```
 
-Во время работы отмечайте в `tasks.md` только проверенные задачи. После
-переноса и проверки совместимости архивируйте изменение через OpenSpec.
+Спецификации находятся в [OpenSpec](openspec/).
