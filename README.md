@@ -1,8 +1,24 @@
 # salute-scenarios
 
-Редактор сценариев Салюта для Python 3.13+. Дистрибутив 0.2.0 использует
+[![CI](https://github.com/dzerik/salute-scenarios/actions/workflows/ci.yml/badge.svg)](https://github.com/dzerik/salute-scenarios/actions/workflows/ci.yml) [![Аудит](https://github.com/dzerik/salute-scenarios/actions/workflows/security.yml/badge.svg)](https://github.com/dzerik/salute-scenarios/actions/workflows/security.yml)
+
+Редактор сценариев Салюта для Python 3.13+. Дистрибутив 0.2.1 использует
 стандартную библиотеку. Для календарных правил нужна системная база часовых поясов.
 Запросы к серверу, YAML и шаблоны остаются у вызывающей стороны.
+
+## Установка из исходников
+
+Проект сообщества, неофициальная реализация. Python 3.13 или новее.
+Выполните в пустом каталоге. В Windows активируйте окружение через `.venv\Scripts\Activate.ps1`.
+
+```bash
+git clone https://github.com/dzerik/salute-scenarios.git
+cd salute-scenarios
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+python -c "import salute_scenarios"
+```
 
 ## Чтение и запись
 
@@ -45,9 +61,13 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build --wheel
-uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.0-py3-none-any.whl ../ha-sberhome
-uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.0-py3-none-any.whl ../ha-sberhome --check
+uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.1-py3-none-any.whl ../ha-sberhome
+uv run python scripts/sync_integration.py dist/salute_scenarios-0.2.1-py3-none-any.whl ../ha-sberhome --check
 ./scripts/openspec.sh validate --all --strict
 ```
 
 Спецификации находятся в [OpenSpec](openspec/).
+
+## Сообщество и лицензия
+
+[Изменения](https://github.com/dzerik/salute-scenarios/blob/main/CHANGELOG.md) · [Помощь](https://github.com/dzerik/salute-scenarios/blob/main/SUPPORT.md) · [Участие](https://github.com/dzerik/salute-scenarios/blob/main/CONTRIBUTING.md) · [Правила общения](https://github.com/dzerik/salute-scenarios/blob/main/CODE_OF_CONDUCT.md) · [Безопасность](https://github.com/dzerik/salute-scenarios/blob/main/SECURITY.md) · [MIT](https://github.com/dzerik/salute-scenarios/blob/main/LICENSE) · [Правовые сведения](https://github.com/dzerik/salute-scenarios/blob/main/LEGAL.md)
